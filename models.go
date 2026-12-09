@@ -1371,6 +1371,29 @@ type PixMerchant struct {
 	Name                 string `json:"name" validate:"required"`
 }
 
+// UnmarshalJSON aceita merchantCategoryCode como texto ou número: o Pix imediato da Celcoin devolve número (0).
+func (m *PixMerchant) UnmarshalJSON(data []byte) error {
+	type plain PixMerchant
+	aux := struct {
+		*plain
+		MerchantCategoryCode json.Number `json:"merchantCategoryCode"`
+	}{plain: (*plain)(m)}
+	if err := json.Unmarshal(data, &aux); err != nil {
+		var texto struct {
+			*plain
+			MerchantCategoryCode string `json:"merchantCategoryCode"`
+		}
+		texto.plain = (*plain)(m)
+		if err2 := json.Unmarshal(data, &texto); err2 != nil {
+			return err
+		}
+		m.MerchantCategoryCode = texto.MerchantCategoryCode
+		return nil
+	}
+	m.MerchantCategoryCode = aux.MerchantCategoryCode.String()
+	return nil
+}
+
 // Calendar representa os detalhes do calendário da transação.
 type PixCalendar struct {
 	ExpirationAfterPayment  string `json:"expirationAfterPayment,omitempty"`
