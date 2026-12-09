@@ -1446,7 +1446,7 @@ type PixCashInImmediateResponse struct {
 	PayerQuestion             string              `json:"payerQuestion"`
 	AdditionalInformation     []PixAdditionalInfo `json:"additionalInformation"`
 	Debtor                    PixDebtor           `json:"debtor"`
-	Amount                    PixAmount           `json:"amount"`
+	Amount                    PixAmountCashIn     `json:"amount"` // a Celcoin devolve os valores como número
 	Location                  PixLocation         `json:"location"`
 	Key                       string              `json:"key"`
 	Calendar                  PixCalendar         `json:"calendar"`
