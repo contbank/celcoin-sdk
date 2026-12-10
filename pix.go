@@ -159,6 +159,11 @@ func (s *Pix) CreatePixKey(ctx context.Context, req PixKeyRequest) (*PixKeyRespo
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -219,6 +224,11 @@ func (s *Pix) GetPixKeys(ctx context.Context, account string) (*PixKeyListRespon
 			return nil, ErrDefaultPix
 		}
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -369,6 +379,11 @@ func (s *Pix) GetExternalPixKey(ctx context.Context, account string, key string,
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -461,6 +476,11 @@ func (s *Pix) GetExternalPixKeyDueDate(ctx context.Context,
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -539,6 +559,11 @@ func (s *Pix) GetExternalPixKeyDueDateDeprecated(ctx context.Context, documentNu
 		}
 
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -630,6 +655,11 @@ func (s *Pix) PaymentPixCashOut(ctx context.Context, req PixCashOutRequest) (*Pi
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -697,6 +727,11 @@ func (s *Pix) DecodeEmvQRCode(ctx context.Context, emv string) (*QRCodeResponse,
 		}
 
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -773,6 +808,11 @@ func (s *Pix) GetPixCashoutStatus(ctx context.Context, id, endtoendId, clientCod
 		}
 
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -855,6 +895,11 @@ func (s *Pix) GetPixCashinStatus(ctx context.Context, returnIdentification, tran
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -930,6 +975,11 @@ func (s *Pix) PixCashInStatic(ctx context.Context, req PixCashInStaticRequest) (
 		}
 
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -1010,6 +1060,11 @@ func (s *Pix) CreatePixCashInDueDate(ctx context.Context, req PixCashInDueDateRe
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -1079,6 +1134,11 @@ func (s *Pix) GetPixCashInDueDate(ctx context.Context, transactionId *string) (*
 		}
 
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -1164,6 +1224,11 @@ func (s *Pix) PutPixCashInDueDate(ctx context.Context, transactionId string, req
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -1230,6 +1295,11 @@ func (s *Pix) DeletePixCashInDueDate(ctx context.Context, transactionId *string)
 			return nil, ErrDefaultPix
 		}
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -1307,6 +1377,11 @@ func (s *Pix) CreatePixCashInImmediate(ctx context.Context, req PixCashInImmedia
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -1376,6 +1451,11 @@ func (s *Pix) GetPixCashInImmediate(ctx context.Context, transactionId *string) 
 		}
 
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -1461,6 +1541,11 @@ func (s *Pix) PutPixCashInImmediate(ctx context.Context, transactionId string, r
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -1527,6 +1612,11 @@ func (s *Pix) DeletePixCashInImmediate(ctx context.Context, transactionId *strin
 			return nil, ErrDefaultPix
 		}
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -1660,6 +1750,11 @@ func (s *Pix) GetEmvQRCodeImmediate(ctx context.Context, merchanturl *string) (*
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -1745,6 +1840,11 @@ func (s *Pix) GetEmvQRCodeDueDate(ctx context.Context, merchanturl *string) (*QR
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -1824,6 +1924,11 @@ func (s *Pix) CreateQrCodeLocation(ctx context.Context, req PixQrCodeLocationReq
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -1892,6 +1997,11 @@ func (s *Pix) CreatePixClaim(ctx context.Context, req PixClaimRequest) (*PixClai
 			return nil, ErrDefaultPix
 		}
 		return &response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -1963,6 +2073,11 @@ func (s *Pix) ConfirmPixClaim(ctx context.Context, req PixClaimActionRequest) (*
 			return nil, ErrDefaultPix
 		}
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -2040,6 +2155,11 @@ func (s *Pix) CancelPixClaim(ctx context.Context, req PixClaimActionRequest) (*P
 		return response, nil
 	}
 
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
+	}
+
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrEntryNotFound
 	}
@@ -2099,6 +2219,11 @@ func (s *Pix) GetPixClaim(ctx context.Context, claimID string) (*PixClaimRespons
 			return nil, ErrDefaultPix
 		}
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -2180,6 +2305,11 @@ func (s *Pix) GetPixClaimList(ctx context.Context, dateFrom, dateTo string, limi
 			return nil, ErrDefaultPix
 		}
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusNotFound {
