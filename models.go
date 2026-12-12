@@ -1129,10 +1129,15 @@ type PixCashinStatusTransactionResponse struct {
 }
 
 // PixCashInStaticRequest representa o request necessário para solicitar um pix estático
+//
+// Amount é opcional: zero (ou omitido) cria o QR de valor aberto, em que o pagador digita o valor.
+// TransactionIdentification é opcional na Celcoin (sem ele a resposta traz "***"); quando informado aceita até 25
+// caracteres alfanuméricos. A Celcoin aceita o mesmo identificador em QRs diferentes e passa a apontar os webhooks
+// (transactionIdBRCode) para o primeiro QR criado: use um identificador único por QR.
 type PixCashInStaticRequest struct {
 	Key                       string      `json:"key" validate:"required"`
-	Amount                    float64     `json:"amount" validate:"required"`
-	TransactionIdentification string      `json:"transactionIdentification" validate:"required"`
+	Amount                    float64     `json:"amount,omitempty" validate:"gte=0"`
+	TransactionIdentification string      `json:"transactionIdentification,omitempty" validate:"omitempty,alphanum,max=25"`
 	Merchant                  PixMerchant `json:"merchant" validate:"required"`
 	Tags                      []string    `json:"tags,omitempty"`
 	AdditionalInformation     string      `json:"additionalInformation,omitempty"`
@@ -1144,6 +1149,28 @@ type PixCashInStaticResponse struct {
 	TransactionId             int    `json:"transactionId"`
 	EMVQRCode                 string `json:"emvqrcps"`
 	TransactionIdentification string `json:"transactionIdentification"`
+}
+
+// PixStaticMerchantAccount dados da conta/chave do QR Code estático.
+type PixStaticMerchantAccount struct {
+	Key                   string  `json:"key"`
+	AdditionalInformation *string `json:"additionalInformation,omitempty"`
+}
+
+// PixCashInStaticDetailsResponse dados de um QR Code estático (GET /pix/v1/brcode/static/{transactionId}).
+// TransactionAmount zero indica QR de valor aberto.
+type PixCashInStaticDetailsResponse struct {
+	MerchantAccountInformation PixStaticMerchantAccount `json:"merchantAccountInformation"`
+	TransactionAmount          float64                  `json:"transactionAmount"`
+	MerchantName               string                   `json:"merchantName"`
+	PostalCode                 string                   `json:"postalCode"`
+	EMVQRCode                  string                   `json:"emvqrcps"`
+}
+
+// PixCashInStaticImageResponse imagem PNG em base64 do QR Code estático.
+type PixCashInStaticImageResponse struct {
+	Status      int    `json:"status"`
+	Base64Image string `json:"base64image"`
 }
 
 // PixAddressKeyResponse...
