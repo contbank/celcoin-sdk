@@ -1062,6 +1062,10 @@ type PixCashOutResponseBody struct {
 type ErrorDetails struct {
 	Code        string `json:"code" validate:"required"`
 	Description string `json:"description" validate:"required"`
+	// ErrorCode e Message são os nomes que a Celcoin usa em body.error na consulta do Pix enviado
+	// (ex.: BE17, "Creditor or Ultimate Creditor identification code missing or invalid").
+	ErrorCode string `json:"errorCode,omitempty"`
+	Message   string `json:"message,omitempty"`
 }
 
 // QRCodeResponse representa a resposta decodificada do QR Code.
