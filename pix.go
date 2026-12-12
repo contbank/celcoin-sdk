@@ -41,6 +41,9 @@ type PixInterface interface {
 	ReversePixCashIn(ctx context.Context, req PixReversalRequest) (*PixReversalResponse, error)
 	GetPixReversalStatus(ctx context.Context, id, clientCode, returnIdentification string) (*PixReversalResponse, error)
 	PixCashInStatic(ctx context.Context, req PixCashInStaticRequest) (*PixCashInStaticResponse, error)
+	GetPixCashInStatic(ctx context.Context, transactionID int64) (*PixCashInStaticDetailsResponse, error)
+	GetPixCashInStaticImage(ctx context.Context, transactionID int64, pixelsPerModule int) (*PixCashInStaticImageResponse, error)
+	DeletePixCashInStatic(ctx context.Context, transactionID int64) (*PixDeleteResponse, error)
 
 	// CASH IN - DUE DATE - EMITINDO COBRANÇA COM VENCIMENTO
 	CreatePixCashInDueDate(ctx context.Context, req PixCashInDueDateRequest) (*PixCashInDueDateResponse, error)
@@ -924,6 +927,10 @@ func (s *Pix) GetPixCashinStatus(ctx context.Context, returnIdentification, tran
 
 // PixCashInStatic realiza um Pix Cash-in por Cobrança Estática.
 func (s *Pix) PixCashInStatic(ctx context.Context, req PixCashInStaticRequest) (*PixCashInStaticResponse, error) {
+	if req.Merchant.MerchantCategoryCode == "" {
+		req.Merchant.MerchantCategoryCode = pixStaticDefaultMCC
+	}
+
 	fields := logrus.Fields{"request": req}
 	logrus.WithFields(fields).Info("Create PixCashInStatic")
 
@@ -975,6 +982,11 @@ func (s *Pix) PixCashInStatic(ctx context.Context, req PixCashInStaticRequest) (
 		}
 
 		return response, nil
+	}
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		logrus.WithField("celcoin_body", string(respBody)).Warn("celcoin rate limit exceeded")
+		return nil, ErrTooManyRequests
 	}
 
 	if resp.StatusCode == http.StatusTooManyRequests {
