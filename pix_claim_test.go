@@ -148,3 +148,37 @@ func TestGetPixClaimAndList(t *testing.T) {
 	require.False(t, url.Query().Has("LimitPerPage"), "zero limit uses the Celcoin default")
 	require.False(t, url.Query().Has("Page"))
 }
+
+// Confirmar e cancelar pedem JSON na resposta (antes só o cancelamento enviava o accept).
+func TestConfirmAndCancelPixClaimSendAcceptJSON(t *testing.T) {
+	pix, transport := newClaimPix(t, http.StatusOK, claimBody)
+
+	_, err := pix.ConfirmPixClaim(context.Background(), celcoin.PixClaimActionRequest{ID: "c1", Reason: string(celcoin.UserRequested)})
+	require.NoError(t, err)
+	_, err = pix.CancelPixClaim(context.Background(), celcoin.PixClaimActionRequest{ID: "c1", Reason: string(celcoin.UserRequested)})
+	require.NoError(t, err)
+
+	require.Len(t, transport.requests, 2)
+	for _, req := range transport.requests {
+		require.Equal(t, "application/json", req.Header.Get("accept"), req.URL.Path)
+		require.Equal(t, "application/json", req.Header.Get("Content-Type"), req.URL.Path)
+	}
+	require.Equal(t, "USER_REQUESTED", transport.payloads[0]["reason"])
+}
+
+// Resposta de erro sem errorCode não pode derrubar o processo (ponteiro nulo): vira o erro genérico do SDK.
+func TestPixClaimErrorWithoutErrorCodeDoesNotPanic(t *testing.T) {
+	for _, body := range []string{
+		`{"version":"1.0.0","status":"ERROR","error":{"message":"Campo inválido"}}`,
+		`{"version":"1.0.0","status":"ERROR","error":{}}`,
+	} {
+		pix, _ := newClaimPix(t, http.StatusBadRequest, body)
+		require.NotPanics(t, func() {
+			_, err := pix.ConfirmPixClaim(context.Background(), celcoin.PixClaimActionRequest{ID: "c1"})
+			require.Error(t, err)
+			grokErr, ok := err.(*grok.Error)
+			require.True(t, ok)
+			require.Equal(t, http.StatusBadRequest, grokErr.Code)
+		}, body)
+	}
+}
